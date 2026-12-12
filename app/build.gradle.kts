@@ -10,6 +10,11 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+val devKeystoreProps = Properties().apply {
+    val f = rootProject.file("dev-keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.mmetem55.prytinq"
     compileSdk = 36
@@ -57,6 +62,17 @@ android {
                 enableV3Signing = true
             }
         }
+        create("dev") {
+            if (devKeystoreProps.containsKey("storeFile")) {
+                storeFile = rootProject.file(devKeystoreProps.getProperty("storeFile").removePrefix("../"))
+                storePassword = devKeystoreProps.getProperty("storePassword")
+                keyAlias = devKeystoreProps.getProperty("keyAlias")
+                keyPassword = devKeystoreProps.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -70,6 +86,12 @@ android {
         debug {
             isMinifyEnabled = false
             applicationIdSuffix = ".debug"
+        }
+        create("dev") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            signingConfig = signingConfigs.getByName("dev")
         }
     }
 
@@ -122,7 +144,8 @@ androidComponents {
         variant.outputs.forEach { output ->
             val abi = output.filters.find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }?.identifier
             val base = output.versionCode.orNull ?: 0
-            output.versionCode.set(base * 10 + (abiCodes[abi] ?: 0))
+            val dev = variant.buildType == "dev"
+            output.versionCode.set(base * (if (dev) 100 else 10) + (if (dev) 50 else 0) + (abiCodes[abi] ?: 0))
         }
     }
 }

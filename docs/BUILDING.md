@@ -38,3 +38,7 @@ Release builds use v2 and v3 signatures. Verify with `apksigner verify --print-c
 1. `./gradlew testDebugUnitTest assembleRelease`
 2. Check native alignment of 64-bit libraries (`readelf -lW`, LOAD align 0x4000).
 3. `apksigner verify` every APK.
+
+## Dev build (fork only)
+
+`./gradlew assembleDev` builds `com.mmetem55.prytinq.dev`, labelled **Prytinq Dev**, signed with the committed `dev-keystore.jks` so a new build updates the previous install. Version codes are `versionCode * 100 + 50 + ABI`.
