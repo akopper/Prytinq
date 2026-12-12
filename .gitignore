@@ -1,0 +1,4 @@
+# Local signing material. CI restores the dev key from repository secrets.
+dev-keystore.jks
+dev-keystore.properties
+keystore.properties

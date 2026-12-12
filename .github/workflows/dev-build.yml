@@ -22,6 +22,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Restore dev signing key
+        env:
+          DEV_KEYSTORE_BASE64: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+          DEV_KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+          DEV_KEY_ALIAS: ${{ secrets.DEV_KEY_ALIAS }}
+          DEV_KEY_PASSWORD: ${{ secrets.DEV_KEY_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "${DEV_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Repository secret DEV_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          printf '%s' "$DEV_KEYSTORE_BASE64" | base64 -d > dev-keystore.jks
+          {
+            printf 'storeFile=../dev-keystore.jks\n'
+            printf 'storePassword=%s\n' "$DEV_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$DEV_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$DEV_KEY_PASSWORD"
+          } > dev-keystore.properties
+          test -s dev-keystore.jks
+
       - name: Install SDK packages
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
