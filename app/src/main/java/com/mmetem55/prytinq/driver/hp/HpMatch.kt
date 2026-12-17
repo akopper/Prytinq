@@ -30,9 +30,9 @@ object HpMatch {
     fun findBluetooth(text: String?): PrinterModel? {
         find(text)?.let { return it }
         val compact = text?.uppercase()?.filter { it.isLetterOrDigit() } ?: return null
+        if (compact.length < 5) return null
         val withoutVendor = compact.removePrefix("HP")
-        if (withoutVendor.length < 5) return null
-        return bluetoothIndex().firstOrNull { withoutVendor.startsWith(it.first) }?.second
+        return bluetoothIndex().firstOrNull { compact.startsWith(it.first) || withoutVendor.startsWith(it.first) }?.second
     }
 
     /** Candidate Bluetooth prefixes for a model name and its aliases, longest first. Visible for tests. */
@@ -47,7 +47,8 @@ object HpMatch {
         val out = LinkedHashSet<String>()
         for (code in codes) {
             for (abbreviation in abbreviations) out += abbreviation + code
-            if (code.length >= 4 && code.any { it.isLetter() }) out += code
+            // A bare code like D110 also names non-HP devices (Niimbot D110), so it needs an explicit HP.
+            if (code.any { it.isLetter() }) out += "HP$code"
         }
         return out.filter { it.length >= 4 }.sortedByDescending { it.length }
     }

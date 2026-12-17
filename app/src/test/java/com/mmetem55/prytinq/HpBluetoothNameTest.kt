@@ -29,4 +29,16 @@ class HpBluetoothNameTest {
         val prefixes = HpMatch.bluetoothPrefixes("HP Officejet 100 Mobile L411")
         assertNull(HpMatch.bestBluetoothPrefix("SN123456789", prefixes))
     }
+
+    @Test fun bareCodeNeedsHpOrFamily() {
+        val prefixes = HpMatch.bluetoothPrefixes("HP Officejet 100 Mobile L411")
+        assertTrue("L411" !in prefixes)
+        assertEquals("HPL411", HpMatch.bestBluetoothPrefix("HPL411XYZ", prefixes))
+    }
+
+    @Test fun nonHpLabelPrinterDoesNotMatch() {
+        val prefixes = HpMatch.bluetoothPrefixes("HP Photosmart D110 Series Printer")
+        assertNull(HpMatch.bestBluetoothPrefix("D110F1234567", prefixes))
+        assertNull(HpMatch.findBluetooth("D110-F1234567"))
+    }
 }
